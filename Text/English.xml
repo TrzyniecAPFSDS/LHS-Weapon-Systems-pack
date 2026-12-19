@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="English" nowhitespace="false" translatedname="English">
+  <!-- Grenade Launcher Turret & Loader -->
+  <entityname.lhs_grenadelauncher>Automatic Grenade Launcher</entityname.lhs_grenadelauncher>
+  <entitydescription.lhs_grenadelauncher>A box-fed automatic grenade launcher firing lobbed 40mm-class grenades in a ballistic arc at 350 RPM. Connects to a Grenade Launcher Loader.</entitydescription.lhs_grenadelauncher>
+
+  <entityname.lhs_grenadelauncherloader>Grenade Launcher Loader</entityname.lhs_grenadelauncherloader>
+  <entitydescription.lhs_grenadelauncherloader>Accepts 50-round grenade ammunition boxes to feed a linked Automatic Grenade Launcher turret.</entitydescription.lhs_grenadelauncherloader>
+
+  <!-- 1. HE -->
+  <entityname.lhs_grenadeammobox_he>HE Grenade Ammunition Box</entityname.lhs_grenadeammobox_he>
+  <entitydescription.lhs_grenadeammobox_he>Contains 50 high-explosive turret grenades with a wide blast radius for general anti-creature and structural damage.</entitydescription.lhs_grenadeammobox_he>
+  <entityname.lhs_grenade_he>HE Turret Grenade</entityname.lhs_grenade_he>
+  <entitydescription.lhs_grenade_he>High-explosive grenade fired by the Automatic Grenade Launcher.</entitydescription.lhs_grenade_he>
+
+  <!-- 2. HEAT -->
+  <entityname.lhs_grenadeammobox_heat>HEAT Grenade Ammunition Box</entityname.lhs_grenadeammobox_heat>
+  <entitydescription.lhs_grenadeammobox_heat>Contains 50 shaped-charge high-explosive anti-tank grenades engineered to punch through heavy armor and hulls.</entitydescription.lhs_grenadeammobox_heat>
+  <entityname.lhs_grenade_heat>HEAT Turret Grenade</entityname.lhs_grenade_heat>
+  <entitydescription.lhs_grenade_heat>High-explosive anti-tank shaped-charge grenade fired by the Automatic Grenade Launcher.</entitydescription.lhs_grenade_heat>
+
+  <!-- 3. Physicorium -->
+  <entityname.lhs_grenadeammobox_physicorium>Physicorium Grenade Ammunition Box</entityname.lhs_grenadeammobox_physicorium>
+  <entitydescription.lhs_grenadeammobox_physicorium>Contains 50 physicorium-cored grenades delivering devastating kinetic impact, armor penetration, and blast damage.</entitydescription.lhs_grenadeammobox_physicorium>
+  <entityname.lhs_grenade_physicorium>Physicorium Turret Grenade</entityname.lhs_grenade_physicorium>
+  <entitydescription.lhs_grenade_physicorium>Physicorium grenade fired by the Automatic Grenade Launcher.</entitydescription.lhs_grenade_physicorium>
+
+  <!-- 4. Cluster -->
+  <entityname.lhs_grenadeammobox_cluster>Cluster Grenade Ammunition Box</entityname.lhs_grenadeammobox_cluster>
+  <entitydescription.lhs_grenadeammobox_cluster>Contains 50 cluster grenades that split mid-flight into six explosive submunitions to saturate an area.</entitydescription.lhs_grenadeammobox_cluster>
+  <entityname.lhs_grenade_cluster>Cluster Turret Grenade</entityname.lhs_grenade_cluster>
+  <entitydescription.lhs_grenade_cluster>Cluster carrier grenade that disperses explosive submunitions mid-flight.</entitydescription.lhs_grenade_cluster>
+  <entityname.lhs_grenade_clusterpellet>Cluster Submunition</entityname.lhs_grenade_clusterpellet>
+  <entitydescription.lhs_grenade_clusterpellet>Explosive submunition released by a Cluster Turret Grenade.</entitydescription.lhs_grenade_clusterpellet>
+
+  <!-- 5. Proximity-Fuzed Frag -->
+  <entityname.lhs_grenadeammobox_proxfrag>Proximity-Fuzed Frag Grenade Box</entityname.lhs_grenadeammobox_proxfrag>
+  <entitydescription.lhs_grenadeammobox_proxfrag>Contains 50 proximity-fuzed fragmentation grenades that airburst near creatures in a 360-degree shrapnel cloud.</entitydescription.lhs_grenadeammobox_proxfrag>
+  <entityname.lhs_grenade_proxfrag>Proximity-Fuzed Frag Grenade</entityname.lhs_grenade_proxfrag>
+  <entitydescription.lhs_grenade_proxfrag>Airburst fragmentation grenade equipped with a proximity sensor.</entitydescription.lhs_grenade_proxfrag>
+  <entityname.lhs_grenade_fragshrapnel>Frag Shrapnel</entityname.lhs_grenade_fragshrapnel>
+  <entitydescription.lhs_grenade_fragshrapnel>High-velocity fragmentation shrapnel from a Proximity-Fuzed Frag Grenade.</entitydescription.lhs_grenade_fragshrapnel>
+
+  <!-- 6. Beehive -->
+  <entityname.lhs_grenadeammobox_beehive>Beehive Flechette Grenade Box</entityname.lhs_grenadeammobox_beehive>
+  <entitydescription.lhs_grenadeammobox_beehive>Contains 50 canister rounds that immediately unleash a dense forward cone of high-velocity flechettes for point defense.</entitydescription.lhs_grenadeammobox_beehive>
+  <entityname.lhs_grenade_beehive>Beehive Canister Grenade</entityname.lhs_grenade_beehive>
+  <entitydescription.lhs_grenade_beehive>Canister sabot that disperses flechettes upon leaving the barrel.</entitydescription.lhs_grenade_beehive>
+  <entityname.lhs_grenade_flechette>Beehive Flechette</entityname.lhs_grenade_flechette>
+  <entitydescription.lhs_grenade_flechette>Armor-piercing dart fired by a Beehive Canister Grenade.</entitydescription.lhs_grenade_flechette>
+
+  <!-- ==================== CRIMSON LASER CIWS SYSTEM ==================== -->
+  <entityname.lhs_laserautogun>Crimson Laser CIWS</entityname.lhs_laserautogun>
+  <entitydescription.lhs_laserautogun>A rapid-slewing, 500 RPM close-in weapon system firing zero-gravity crimson laser bolts directly from submarine supercapacitors. Built for point-defense against fast swarms and close-range threats.</entitydescription.lhs_laserautogun>
+
+  <entityname.lhs_laserautogunloader>Laser CIWS Capacitor Bay</entityname.lhs_laserautogunloader>
+  <entitydescription.lhs_laserautogunloader>Houses the reusable, self-cooling Crimson Laser Capacitor Core for a linked Crimson Laser CIWS. LED bar displays remaining thermal headroom.</entitydescription.lhs_laserautogunloader>
+
+  <entityname.lhs_lasercore_crimson>Crimson Laser Capacitor Core</entityname.lhs_lasercore_crimson>
+  <entitydescription.lhs_lasercore_crimson>Reusable, self-cooling crimson capacitor core for the Crimson Laser CIWS. Requires no expendable ammunition—draws directly from submarine supercapacitors and vents heat automatically between bursts.</entitydescription.lhs_lasercore_crimson>
+
+  <entityname.lhs_laserbolt_crimson>Crimson Laser Bolt</entityname.lhs_laserbolt_crimson>
+  <entitydescription.lhs_laserbolt_crimson>High-velocity, close-range crimson laser bolt fired by the Crimson Laser CIWS.</entitydescription.lhs_laserbolt_crimson>
+
+  <!-- ==================== FIRE CONTROL / TRIANGULATION COMPUTER ==================== -->
+  <entityname.lhs_firecontrolbox>Turret Fire Control Computer</entityname.lhs_firecontrolbox>
+  <entitydescription.lhs_firecontrolbox>Automatically triangulates up to 4 wired turrets from a single periscope so every barrel converges directly on the gunner's cursor. Features automatic rotation-limit arc safety on per-turret trigger outputs.</entitydescription.lhs_firecontrolbox>
+
+  <connection.lhs_rangein>fallback_range_in (m)</connection.lhs_rangein>
+  <connection.lhs_turret1pos>turret_1_position_out</connection.lhs_turret1pos>
+  <connection.lhs_turret1trigger>turret_1_trigger_out</connection.lhs_turret1trigger>
+  <connection.lhs_turret2pos>turret_2_position_out</connection.lhs_turret2pos>
+  <connection.lhs_turret2trigger>turret_2_trigger_out</connection.lhs_turret2trigger>
+  <connection.lhs_turret3pos>turret_3_position_out</connection.lhs_turret3pos>
+  <connection.lhs_turret3trigger>turret_3_trigger_out</connection.lhs_turret3trigger>
+  <connection.lhs_turret4pos>turret_4_position_out</connection.lhs_turret4pos>
+  <connection.lhs_turret4trigger>turret_4_trigger_out</connection.lhs_turret4trigger>
+  <connection.lhs_triggerout>shared_trigger_out</connection.lhs_triggerout>
+  <connection.lhs_rangeout>target_range_out (m)</connection.lhs_rangeout>
+</infotexts>

@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <!-- ==================== CRIMSON LASER CIWS TURRET (500 RPM, POWER-ONLY / HEAT-COOLED) ==================== -->
+  <Item name="" description="" identifier="lhs_laserautogun" tags="turret,lhs_laserautogun" category="Machine,Weapon" subcategory="subweapons" interactthroughwalls="true" scale="0.5" interactdistance="10" spritecolor="1.0,1.0,1.0,1.0" focusonselected="true" offsetonselected="750" linkable="true" allowedlinks="lhs_laserautogunammosource">
+    <Sprite texture="Content/Items/Weapons/Turrets.png" depth="0.01" sourcerect="772,8,248,248" canflipy="false" />
+    <MinimapIcon name="Command_Weapons_lhs_laserautogun" texture="%ModDir%/Assets/Weapons/LaserAutogun/LaserAutogun.png" sourcerect="360,206,128,128" />
+    <SwappableItem price="5500" replacementonuninstall="turrethardpoint" origin="128,215" swapidentifier="basicturret">
+      <SchematicSprite texture="%ModDir%/Assets/Weapons/LaserAutogun/LaserAutogun.png" sourcerect="22,575,173,422" origin="0.5,0.62" />
+      <SwapConnectedItem tag="periscope" swapto="periscope" />
+      <SwapConnectedItem tag="turretammosource" swapto="lhs_laserautogunloader" />
+    </SwappableItem>
+    <UpgradePreviewSprite scale="2.5" texture="%ModDir%/Assets/Weapons/LaserAutogun/LaserAutogun.png" sourcerect="346,59,109,65" origin="0.5,0.5" />
+    <StaticBody width="80" radius="80" />
+    <Turret launchimpulse="95.0" spread="6.0" canbeselected="false" characterusable="false" linkable="true" barrelpos="123,80" firingoffset="0,-250" rotationlimits="180,360" powerconsumption="95.0" showchargeindicator="true" showprojectileindicator="true" recoildistance="28" reload="0.115" springstiffnesslowskill="6" springstiffnesshighskill="75" springdampinglowskill="1.0" springdampinghighskill="14" rotationspeedlowskill="2.5" rotationspeedhighskill="12" AICurrentTargetPriorityMultiplier="1.8">
+      <sound file="%ModDir%/Assets/Weapons/LaserAutogun/LaserAutogunFire.ogg" range="10000" volume="1.0" type="OnUse" />
+      <WeaponIndicator texture="%ModDir%/Assets/Weapons/LaserAutogun/LaserAutogun.png" sourcerect="359,11,72,34" origin="0.24,0.472" />
+      <RailSprite name="railsprite" texture="%ModDir%/Assets/Weapons/LaserAutogun/LaserAutogun.png" depth="0.011" sourcerect="710,291,173,280" origin="0.48,0.757" />
+      <BarrelSprite texture="%ModDir%/Assets/Weapons/LaserAutogun/LaserAutogun.png" depth="0.012" sourcerect="946,294,38,199" origin="0.5,1.779" />
+      <Crosshair texture="Content/Items/Weapons/Crosshairs.png" sourcerect="256,0,256,256" />
+      <CrosshairPointer texture="Content/Items/Weapons/Crosshairs.png" sourcerect="0,0,256,256" />
+      <MoveSound file="Content/Items/Weapons/RailgunLoop.ogg" />
+      <StartMoveSound file="Content/Items/Weapons/RailgunStart.ogg" />
+      <EndMoveSound file="Content/Items/Weapons/RailgunStop.ogg" />
+      <RequiredSkill identifier="weapons" level="45" />
+      <LightComponent LightColor="1.0,0.65,0.65,1.0" Flicker="0.0" range="2400" IsOn="true" drawbehindsubs="true" ignorecontinuoustoggle="true">
+        <LightTexture texture="Content/Lights/lightcone.png" origin="0.0,0.5" size="1.0,1.0" />
+      </LightComponent>
+      <ParticleEmitter particle="muzzleflashcoilgun" particleamount="1" velocitymin="40" velocitymax="100" scalemin="0.32" scalemax="0.48" colormultiplier="255,40,35,255" />
+      <ParticleEmitter particle="spark" particleamount="5" anglemin="-25" anglemax="25" velocitymin="160" velocitymax="400" scalemin="0.3" scalemax="0.5" colormultiplier="255,75,55,255" copyentityangle="true" />
+      <ParticleEmitter particle="swirlysmoke" particleamount="1" velocitymin="15" velocitymax="50" scalemin="0.55" scalemax="0.85" colormultiplier="255,140,130,140" distancemin="8" distancemax="18" />
+      <StatusEffect type="OnUse" target="This">
+        <Explosion range="180.0" structuredamage="0" force="0.0" camerashake="1.0" flames="false" smoke="false" sparks="false" underwaterbubble="false" shockwave="false" />
+      </StatusEffect>
+    </Turret>
+    <aitarget maxsightrange="2500" maxsoundrange="7000" fadeouttime="5" />
+    <ConnectionPanel selectkey="Action" canbeselected="true" msg="ItemMsgRewireScrewdriver" hudpriority="10">
+      <GuiFrame relativesize="0.2,0.32" minsize="400,350" maxsize="480,420" anchor="Center" style="ConnectionPanel" />
+      <RequiredItem items="screwdriver" type="Equipped" />
+      <input name="power_in" displayname="connection.powerin" />
+      <input name="position_in" displayname="connection.turretaimingin" />
+      <input name="trigger_in" displayname="connection.turrettriggerin" />
+      <input name="toggle_light" displayname="connection.togglelight" />
+      <input name="set_light" displayname="connection.setlight" />
+    </ConnectionPanel>
+    <SkillRequirementHint identifier="weapons" level="45" />
+  </Item>
+
+  <!-- ==================== LASER CIWS CAPACITOR BAY (LOADER) ==================== -->
+  <Item name="" description="" identifier="lhs_laserautogunloader" tags="lhs_laserautogunequipment,lhs_laserautogunammosource,turretammosource,lhs_laserautogunloader" category="Machine,Weapon" subcategory="subweapons" linkable="true" allowedlinks="lhs_laserautogun" scale="0.5" damagedbyexplosions="true" explosiondamagemultiplier="0.2">
+    <SwappableItem canbebought="false" origin="76,352" spawnwithid="lhs_lasercore_crimson" />
+    <Sprite name="loader" texture="%ModDir%/Assets/Weapons/LaserAutogun/LaserAutogun.png" depth="0.78" sourcerect="173,3,153,352" origin="0.5,0.5" />
+    <UpgradePreviewSprite texture="Content/UI/WeaponUI.png" sourcerect="208,968,32,46" origin="0.5,0.5" />
+    <ItemContainer hideitems="false" drawinventory="true" capacity="1" maxstacksize="1" slotsperrow="1" itempos="76,-270" iteminterval="0,0" itemrotation="0" canbeselected="true" msg="ItemMsgInteractSelect" containedspritedepth="0.79">
+      <GuiFrame relativesize="0.18,0.23" anchor="Center" minsize="140,170" maxsize="280,280" style="ItemUI" />
+      <Containable items="lhs_laserautoguncore" />
+      <StatusEffect type="OnUse" target="Contained">
+        <RequiredItem items="lhs_laserautoguncore" type="Contained" />
+        <Use />
+      </StatusEffect>
+    </ItemContainer>
+    <Repairable selectkey="Action" header="electricalrepairsheader" deteriorationspeed="4" mindeteriorationdelay="60" maxdeteriorationdelay="300" MinDeteriorationCondition="0" RepairThreshold="50" fixDurationHighSkill="5" fixDurationLowSkill="20" msg="ItemMsgRepairScrewdriver" hudpriority="10">
+      <StatusEffect type="InWater" target="This" condition="-0.3" />
+      <GuiFrame relativesize="0.2,0.16" minsize="400,180" maxsize="480,280" anchor="Center" relativeoffset="-0.1,0.27" style="ItemUI" />
+      <RequiredSkill identifier="electrical" level="45" />
+      <RequiredItem items="screwdriver" type="Equipped" />
+      <ParticleEmitter particle="damagebubbles" particleburstamount="2" particleburstinterval="2.0" particlespersecond="2" scalemin="0.5" scalemax="1.5" anglemin="0" anglemax="359" velocitymin="-10" velocitymax="10" mincondition="0.0" maxcondition="50.0" />
+      <ParticleEmitter particle="spark" particleburstamount="4" particleburstinterval="1.0" particlespersecond="3" scalemin="0.5" scalemax="1.2" anglemin="0" anglemax="359" velocitymin="-80" velocitymax="80" mincondition="0.0" maxcondition="50.0" />
+      <ParticleEmitter particle="smoke" particleburstamount="3" particleburstinterval="0.5" particlespersecond="2" scalemin="1" scalemax="2.5" anglemin="0" anglemax="359" velocitymin="-50" velocitymax="50" mincondition="0.0" maxcondition="30.0" />
+      <StatusEffect type="OnFailure" target="Character" targetlimbs="LeftHand,RightHand" AllowWhenBroken="true">
+        <Sound file="Content/Items/ElectricalRepairFail.ogg" range="1000" />
+        <Affliction identifier="burn" strength="5" />
+        <Affliction identifier="stun" strength="4" />
+      </StatusEffect>
+    </Repairable>
+    <ConnectionPanel selectkey="Action" canbeselected="true" msg="ItemMsgRewireScrewdriver" hudpriority="10">
+      <GuiFrame relativesize="0.2,0.32" minsize="400,350" maxsize="480,420" anchor="Center" style="ConnectionPanel" />
+      <RequiredItem items="screwdriver" type="Equipped" />
+      <output name="condition_out" displayname="connection.conditionout" />
+    </ConnectionPanel>
+    <!-- Live Thermal Headroom / Capacitor Charge LEDs -->
+    <LightComponent lightcolor="255,30,30,180" castshadows="false" range="0.0" IsOn="true" powerconsumption="0" alphablend="true" allowingameediting="false">
+      <sprite texture="Content/Items/Weapons/Loaders.png" sourcerect="348,921,25,27" origin="1.685,-4.83" alpha="1.0" />
+      <IsActiveConditional targetcontaineditem="true" conditionpercentage="gt 0" />
+    </LightComponent>
+    <LightComponent lightcolor="255,95,25,170" castshadows="false" range="0.0" IsOn="true" powerconsumption="0" alphablend="true" allowingameediting="false">
+      <sprite texture="Content/Items/Weapons/Loaders.png" sourcerect="348,921,25,27" origin="1.135,-4.83" alpha="1.0" />
+      <IsActiveConditional targetcontaineditem="true" conditionpercentage="gt 20" />
+    </LightComponent>
+    <LightComponent lightcolor="255,165,30,160" castshadows="false" range="0.0" IsOn="true" powerconsumption="0" alphablend="true" allowingameediting="false">
+      <sprite texture="Content/Items/Weapons/Loaders.png" sourcerect="348,921,25,27" origin="0.585,-4.83" alpha="1.0" />
+      <IsActiveConditional targetcontaineditem="true" conditionpercentage="gt 40" />
+    </LightComponent>
+    <LightComponent lightcolor="255,215,110,150" castshadows="false" range="0.0" IsOn="true" powerconsumption="0" alphablend="true" allowingameediting="false">
+      <sprite texture="Content/Items/Weapons/Loaders.png" sourcerect="348,921,25,27" origin="0.035,-4.83" alpha="1.0" />
+      <IsActiveConditional targetcontaineditem="true" conditionpercentage="gt 60" />
+    </LightComponent>
+    <LightComponent lightcolor="185,214,0,150" castshadows="false" range="0.0" IsOn="true" powerconsumption="0" alphablend="true" allowingameediting="false">
+      <sprite texture="Content/Items/Weapons/Loaders.png" sourcerect="348,921,25,27" origin="-0.515,-4.83" alpha="1.0" />
+      <IsActiveConditional targetcontaineditem="true" conditionpercentage="gt 80" />
+    </LightComponent>
+    <LightComponent lightcolor="79,184,0,150" castshadows="false" range="0.0" IsOn="true" powerconsumption="0" alphablend="true" allowingameediting="false">
+      <sprite texture="Content/Items/Weapons/Loaders.png" sourcerect="348,921,25,27" origin="-1.065,-4.83" alpha="1.0" />
+      <IsActiveConditional targetcontaineditem="true" conditionpercentage="gte 100" />
+    </LightComponent>
+  </Item>
+
+  <!-- ==================== CRIMSON LASER CAPACITOR CORE (REUSABLE / SELF-COOLING) ==================== -->
+  <Item name="" description="" identifier="lhs_lasercore_crimson" scale="0.5" tags="lhs_laserautogunequipment,lhs_laserautoguncore,ammobox" category="Weapon" linkable="true" impactsoundtag="impact_metal_heavy" cargocontaineridentifier="">
+    <PreferredContainer primary="lhs_laserautogunloader" amount="1" mincondition="1" />
+    <PreferredContainer primary="ammoboxcontainer" />
+    <Price baseprice="450" minleveldifficulty="15">
+      <Price storeidentifier="merchantoutpost" multiplier="1.3" minavailable="1" />
+      <Price storeidentifier="merchantcity" multiplier="1.2" minavailable="2" />
+      <Price storeidentifier="merchantresearch" multiplier="1.0" minavailable="2" />
+      <Price storeidentifier="merchantmilitary" multiplier="0.9" minavailable="2" />
+      <Price storeidentifier="merchantmine" multiplier="1.2" sold="false" />
+      <Price storeidentifier="merchantarmory" multiplier="0.9" minavailable="2" />
+    </Price>
+    <Deconstruct time="15">
+      <Item identifier="aluminium" />
+      <Item identifier="copper" />
+      <Item identifier="fpgacircuit" />
+    </Deconstruct>
+    <Fabricate suitablefabricators="fabricator" requiredtime="25">
+      <RequiredSkill identifier="electrical" level="45" />
+      <RequiredSkill identifier="weapons" level="40" />
+      <RequiredItem identifier="aluminium" />
+      <RequiredItem identifier="copper" amount="2" />
+      <RequiredItem identifier="fpgacircuit" />
+      <RequiredItem identifier="batterycell" />
+    </Fabricate>
+    <Sprite texture="%ModDir%/Assets/Weapons/LaserAutogun/LaserAutogun.png" depth="0.54" sourcerect="6,134,107,81" origin="0.5,0.5" />
+    <InventoryIcon texture="%ModDir%/Assets/Weapons/LaserAutogun/LaserAutogun.png" depth="0.54" sourcerect="6,134,107,81" origin="0.5,0.5" />
+    <Body width="105" height="78" density="50" />
+    <Holdable slots="RightHand,LeftHand" holdpos="0,-30" handle1="0,-30" aimable="false" msg="ItemMsgPickUpSelect">
+      <StatValue stattype="MovementSpeed" value="-0.15" />
+    </Holdable>
+    <ItemContainer hideitems="true" capacity="1" drawinventory="false" canbeselected="false" ShowConditionInContainedStateIndicator="true" removecontaineditemsondeconstruct="true" containedstateindicatorstyle="battery">
+      <StatusEffect type="OnUse" target="This" disabledeltatime="true">
+        <SpawnItem identifiers="lhs_laserbolt_crimson" spawnposition="ThisInventory" />
+      </StatusEffect>
+      <!-- Thermal drain per shot; passively cools back up to 100% automatically -->
+      <StatusEffect type="OnUse" target="This" condition="-2.2" disabledeltatime="true">
+        <RequiredItem items="lhs_laserbolt_crimson" type="Contained" />
+      </StatusEffect>
+      <StatusEffect type="Always" target="This" condition="8.5" allowwhenbroken="true" />
+      <Containable items="lhs_laserbolt_crimson" />
+    </ItemContainer>
+  </Item>
+
+  <!-- ==================== CRIMSON CIWS LASER BOLT ==================== -->
+  <Item name="" description="" identifier="lhs_laserbolt_crimson" category="Weapon" scale="0.5" sonarsize="1.0" hideinmenus="true">
+    <Sprite texture="%ModDir%/Assets/Weapons/LaserAutogun/LaserAutogun.png" sourcerect="260,624,128,28" depth="0.55" origin="0.5,0.5" />
+    <Body width="95" height="14" density="10" />
+    <Holdable slots="RightHand+LeftHand" holdpos="0,-50" handle1="-10,0" handle2="10,0" aimable="false" />
+    <Projectile characterusable="false" launchimpulse="0" spread="1.5" impulsespread="0.06" maxtargetstohit="1" damagedoors="true">
+      <Attack structuredamage="8" itemdamage="12" penetration="0.45" severlimbsprobability="0.25" targetforce="18">
+        <Affliction identifier="burn" strength="16" />
+        <Affliction identifier="gunshotwound" strength="11" />
+        <Affliction identifier="bleeding" strength="4" />
+      </Attack>
+      <StatusEffect type="OnActive" target="This" stackable="false" GravityScale="0.0" setvalue="true" />
+      <StatusEffect type="OnActive" target="This">
+        <ParticleEmitter particle="tracerfirearm" particleamount="2" velocitymin="0" velocitymax="0" colormultiplier="255,35,30,255" scalemultiplier="1.4,0.65" />
+        <ParticleEmitter particle="spark" anglemin="0" anglemax="360" particleamount="1" velocitymin="10" velocitymax="60" scalemin="0.25" scalemax="0.45" colormultiplier="255,70,50,255" />
+      </StatusEffect>
+      <!-- Close-in defense range (~95m at 95 m/s) -->
+      <StatusEffect type="OnActive" target="This" stackable="false" delay="1.0">
+        <Remove />
+      </StatusEffect>
+      <StatusEffect type="OnImpact" target="UseTarget">
+        <ParticleEmitter particle="weldspark" copyentityangle="true" anglemin="-45" anglemax="45" particleamount="12" velocitymin="-220" velocitymax="-750" scalemin="0.5" scalemax="1.0" colormultiplier="255,60,50,255" />
+        <ParticleEmitter particle="spark" copyentityangle="true" anglemin="-60" anglemax="60" particleamount="10" velocitymin="-120" velocitymax="-600" scalemin="0.45" scalemax="0.85" colormultiplier="255,80,60,255" />
+      </StatusEffect>
+      <StatusEffect type="OnImpact" target="This">
+        <Explosion range="65.0" structuredamage="0" itemdamage="0" force="0.0" flash="true" flames="false" smoke="false" sparks="true" underwaterbubble="false" shockwave="false" />
+        <Remove />
+      </StatusEffect>
+    </Projectile>
+    <!-- Full-bright emissive laser sprite + intense additive crimson glow -->
+    <LightComponent characterusable="false" LightColor="255,30,25,255" range="340" castshadows="false" alphablend="false" IsOn="false">
+      <LightTexture texture="Content/Lights/pointlight_falloff.png" />
+      <sprite texture="%ModDir%/Assets/Weapons/LaserAutogun/LaserAutogun.png" sourcerect="260,624,128,28" origin="0.5,0.5" alpha="1.0" />
+      <StatusEffect type="OnNotContained" target="This" stackable="false" IsOn="True" setvalue="true" />
+    </LightComponent>
+  </Item>
+</Items>

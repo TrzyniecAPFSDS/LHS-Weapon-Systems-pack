@@ -1,0 +1,12 @@
+LHS = LHS or {}
+LHS.Path = table.pack(...)[1]
+
+-- Shared scripts
+dofile(LHS.Path .. "/Lua/Scripts/Shared/LaserAutogunHeat.lua")
+dofile(LHS.Path .. "/Lua/Scripts/Shared/FireControlBox.lua")
+
+if SERVER then
+    -- Server-only scripts
+elseif CLIENT then
+    -- Client-only scripts
+end

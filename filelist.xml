@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentpackage name="LHS Weapon Systems pack" modversion="0.1.0" corepackage="False" gameversion="1.0.0.0">
+  <Item file="%ModDir%/Items/Weapons/GrenadeLauncher.xml" />
+  <Item file="%ModDir%/Items/Weapons/LaserAutogun.xml" />
+  <Item file="%ModDir%/Items/Systems/FireControlBox.xml" />
+  <Text file="%ModDir%/Text/English.xml" />
+</contentpackage>
