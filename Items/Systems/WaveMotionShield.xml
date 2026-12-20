@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <!-- ==================== WAVE MOTION SHIELD GENERATOR (YAMATO 2199 STYLE) ==================== -->
+  <Item name="" description="" identifier="lhs_wavemotionshield" category="Electrical,Machine" subcategory="electrical" tags="lhs_wavemotionshield,shieldgenerator,electrical" cargocontaineridentifier="metalcrate" scale="0.5" impactsoundtag="impact_metal_heavy" isshootable="true" canflipx="true">
+    <Price baseprice="3200" minleveldifficulty="20">
+      <Price storeidentifier="merchantoutpost" multiplier="1.25" sold="false" />
+      <Price storeidentifier="merchantcity" multiplier="1.05" minavailable="1" />
+      <Price storeidentifier="merchantresearch" multiplier="0.9" minavailable="1" />
+      <Price storeidentifier="merchantmilitary" multiplier="0.95" minavailable="1" />
+      <Price storeidentifier="merchantmine" multiplier="1.2" sold="false" />
+      <Price storeidentifier="merchantengineering" multiplier="0.95" minavailable="1" />
+    </Price>
+    <Fabricate suitablefabricators="fabricator" requiredtime="45">
+      <RequiredSkill identifier="electrical" level="65" />
+      <RequiredSkill identifier="mechanical" level="50" />
+      <RequiredItem identifier="fpgacircuit" amount="3" />
+      <RequiredItem identifier="fulgurium" amount="2" />
+      <RequiredItem identifier="titaniumaluminiumalloy" amount="3" />
+      <RequiredItem identifier="copper" amount="4" />
+    </Fabricate>
+    <Deconstruct time="20">
+      <Item identifier="fpgacircuit" amount="2" />
+      <Item identifier="fulgurium" />
+      <Item identifier="titaniumaluminiumalloy" amount="2" />
+      <Item identifier="copper" amount="2" />
+    </Deconstruct>
+    <Sprite texture="%ModDir%/Assets/Systems/WaveMotionShield/WaveMotionShield.png" depth="0.8" sourcerect="0,0,208,260" origin="0.5,0.5" />
+    <InventoryIcon texture="%ModDir%/Assets/Systems/WaveMotionShield/WaveMotionShield.png" sourcerect="0,0,208,260" origin="0.5,0.5" />
+    <Body width="196" height="248" density="35" />
+    <Holdable selectkey="Select" pickkey="Use" slots="RightHand+LeftHand" msg="ItemMsgDetachWrench" PickingTime="8.0" aimpos="65,-10" handle1="0,0" attachable="true" aimable="true">
+      <RequiredItem items="wrench" type="Equipped" />
+    </Holdable>
+    <!-- Core LightComponent also serves as the Powered electrical grid load (controlled dynamically by Lua) -->
+    <LightComponent lightcolor="30,220,255,190" range="260" IsOn="false" castshadows="false" powerconsumption="1200" minvoltage="0.5" allowingameediting="false" ignorecontinuoustoggle="true" />
+    <CustomInterface canbeselected="true" drawhudwhenequipped="false" allowuioverlap="true">
+      <GuiFrame relativesize="0.16,0.10" anchor="Center" pivot="Center" minsize="230,85" maxsize="290,120" style="ItemUI" />
+      <TickBox text="lhs_wms_enabled" ison="false" />
+    </CustomInterface>
+    <Repairable selectkey="Action" header="electricalrepairsheader" deteriorationspeed="0.15" mindeteriorationdelay="120" maxdeteriorationdelay="360" MinDeteriorationCondition="0" RepairThreshold="65" fixDurationHighSkill="6" fixDurationLowSkill="24" msg="ItemMsgRepairScrewdriver" hudpriority="10">
+      <StatusEffect type="InWater" target="This" condition="-0.35" />
+      <GuiFrame relativesize="0.2,0.16" minsize="400,180" maxsize="480,280" anchor="Center" relativeoffset="-0.1,0.27" style="ItemUI" />
+      <RequiredSkill identifier="electrical" level="55" />
+      <RequiredItem items="screwdriver" type="Equipped" />
+      <ParticleEmitter particle="spark" particleburstamount="4" particleburstinterval="1.0" particlespersecond="3" scalemin="0.5" scalemax="1.2" anglemin="0" anglemax="359" velocitymin="-80" velocitymax="80" mincondition="0.0" maxcondition="50.0" />
+      <ParticleEmitter particle="smoke" particleburstamount="3" particleburstinterval="0.5" particlespersecond="2" scalemin="1" scalemax="2.5" anglemin="0" anglemax="359" velocitymin="-50" velocitymax="50" mincondition="0.0" maxcondition="30.0" />
+      <StatusEffect type="OnFailure" target="Character" targetlimbs="LeftHand,RightHand" AllowWhenBroken="true">
+        <Sound file="Content/Items/Electricity/Zap1.ogg" range="1000" />
+        <Affliction identifier="burn" strength="8" />
+        <Affliction identifier="stun" strength="5" />
+      </StatusEffect>
+    </Repairable>
+    <ConnectionPanel selectkey="Action" canbeselected="true" msg="ItemMsgRewireScrewdriver" hudpriority="10">
+      <GuiFrame relativesize="0.22,0.38" minsize="400,360" maxsize="480,460" anchor="Center" style="ConnectionPanel" />
+      <RequiredItem items="screwdriver" type="Equipped" />
+      <!-- Inputs -->
+      <input name="power_in" displayname="connection.powerin" />
+      <input name="set_state" displayname="connection.setstate" />
+      <input name="toggle_state" displayname="connection.togglestate" />
+      <!-- Outputs -->
+      <output name="state_out" displayname="connection.stateout" />
+      <output name="integrity_out" displayname="connection.lhs_shieldintegrity" />
+      <output name="overload_out" displayname="connection.lhs_shieldoverload" />
+    </ConnectionPanel>
+  </Item>
+</Items>

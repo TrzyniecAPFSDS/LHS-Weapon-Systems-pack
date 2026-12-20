@@ -87,4 +87,12 @@
 
   <lhs_ciws_enabled>CIWS Auto-Defense</lhs_ciws_enabled>
   <connection.lhs_threatout>threat_detected_out</connection.lhs_threatout>
+
+  <!-- ==================== WAVE MOTION SHIELD GENERATOR ==================== -->
+  <entityname.lhs_wavemotionshield>Wave Motion Shield Generator</entityname.lhs_wavemotionshield>
+  <entitydescription.lhs_wavemotionshield>Projects a conformal Yamato-class Wave Motion energy barrier around the submarine hull. Absorbs exterior hull damage, blocks terrain impacts, deflects or disintegrates incoming enemy munitions, shocks and repels attacking creatures, and provides temporary crush-depth protection at the cost of heavy reactor power draw.</entitydescription.lhs_wavemotionshield>
+
+  <lhs_wms_enabled>Wave Motion Shield</lhs_wms_enabled>
+  <connection.lhs_shieldintegrity>shield_integrity_out (%)</connection.lhs_shieldintegrity>
+  <connection.lhs_shieldoverload>shield_overload_out</connection.lhs_shieldoverload>
 </infotexts>

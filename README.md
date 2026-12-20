@@ -5,7 +5,7 @@ Personal Barotrauma weapon systems and submarine electronics pack from TrzyniecA
 ## Requirements
 
 - **Barotrauma** (base game)
-- **[Lua For Barotrauma](https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234)** — Required for the **Turret Fire Control Computer**, **CIWS Point-Defense Computer**, and active thermal overheat lockout on the **Crimson Laser CIWS**. *(Pure XML weapons still load and function without Lua.)*
+- **[Lua For Barotrauma](https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234)** — Required for the **Turret Fire Control Computer / Director**, **CIWS Point-Defense Computer**, **Wave Motion Shield Generator**, and active thermal overheat lockout on the **Crimson Laser CIWS**. *(Pure XML weapons still load and function without Lua.)*
 
 ---
 
@@ -69,6 +69,23 @@ An automated point-defense radar box that tracks, leads, and intercepts incoming
 4. *(Optional Manual Pass-Through)* Wire `Periscope` (or `FireControlBox`) `position_out` / `trigger_out` into `CiwsBox.position_in` / `trigger_in`.
 5. *(Optional Indicators)* Wire `state_out` (armed) or `threat_out` (engaging) to alarm/status lights.
 
+### Wave Motion Shield Generator (`lhs_wavemotionshield`)
+A *Space Battleship Yamato 2199*-inspired interior hull protection system that projects a conformal, glowing cyan-blue hexagonal energy barrier around the entire submarine hull.
+
+- **Full-Spectrum Hull Protection (`WaveMotionShield.lua`):**
+  - **Exterior Hull & Terrain Defense:** Absorbs exterior hull damage from monsters, weapons, explosions, and terrain/ice spire impacts before any leaks form (while still allowing welding repairs and internal plasma cutters).
+  - **Projectile Deflection & Disintegration:** Ricochets incoming enemy kinetic bolts off the cyan barrier and cleanly disintegrates heavy explosive shells, grenades, torpedoes, and monster spines on impact—while letting your own outgoing turret fire pass straight out.
+  - **Monster Shock & Repulsion:** Electrically shocks, briefly stuns, and physically pushes back exterior creatures that strike the shield perimeter.
+  - **Temporary Crush-Depth Guard:** Holds back abyssal crush-depth hull damage while active, giving the crew an emergency grace window while visibly stressing the barrier.
+- **Power & Overload Mechanics:** Draws heavy continuous grid power (`1200 kW` holding, `2200 kW` recharging, `2400 kW` overload reboot) with a `2500 HP` shield pool (`+1250 HP` per additional active generator). Reaching `0%` shatters the shield into **OVERLOAD** until recharged back to `35%`.
+- **Yamato Visuals (`WaveMotionShieldVisuals.lua`):** Renders a multi-layered glowing cyan-blue conformal hull envelope, ambient pulsing hex facets, bright white-cyan hexagonal honeycomb impact ripples, overload shatter bursts, and a compact top-center status bar while engaged.
+
+#### Quick Wiring Guide
+1. Install `lhs_wavemotionshield` inside the submarine (Sub Editor or bolted to a wall with a Wrench).
+2. `Junction Box / Reactor.power_out` → `ShieldGenerator.power_in`
+3. *(Control)* Toggle directly via the generator UI tickbox, or wire a Switch/Lever to `set_state` / Nav Terminal Button to `toggle_state`.
+4. *(Optional Telemetry)* Wire `integrity_out` (`0–100%`) to a Text Display, `state_out` (`1`/`0`) to a status lamp, and `overload_out` (`1`/`0`) to an overload alarm.
+
 ---
 
 ## Project Structure
@@ -81,7 +98,8 @@ LHS Weapon Systems pack/
 │   ├── Systems/
 │   │   ├── CiwsBox/
 │   │   ├── FireControlBox/
-│   │   └── FireControlDirector/
+│   │   ├── FireControlDirector/
+│   │   └── WaveMotionShield/
 │   └── Weapons/
 │       ├── GrenadeLauncher/
 │       └── LaserAutogun/
@@ -89,7 +107,8 @@ LHS Weapon Systems pack/
 │   ├── Systems/
 │   │   ├── CiwsBox.xml
 │   │   ├── FireControlBox.xml
-│   │   └── FireControlDirector.xml
+│   │   ├── FireControlDirector.xml
+│   │   └── WaveMotionShield.xml
 │   └── Weapons/
 │       ├── GrenadeLauncher.xml
 │       └── LaserAutogun.xml
@@ -97,11 +116,13 @@ LHS Weapon Systems pack/
 │   ├── Autorun/init.lua
 │   └── Scripts/
 │       ├── Client/
-│       │   └── FireControlDirectorHUD.lua
+│       │   ├── FireControlDirectorHUD.lua
+│       │   └── WaveMotionShieldVisuals.lua
 │       └── Shared/
 │           ├── CiwsBox.lua
 │           ├── FireControlBox.lua
-│           └── LaserAutogunHeat.lua
+│           ├── LaserAutogunHeat.lua
+│           └── WaveMotionShield.lua
 ├── CSharp/
 │   ├── Client/
 │   ├── Server/

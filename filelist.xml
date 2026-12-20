@@ -5,5 +5,6 @@
   <Item file="%ModDir%/Items/Systems/FireControlBox.xml" />
   <Item file="%ModDir%/Items/Systems/FireControlDirector.xml" />
   <Item file="%ModDir%/Items/Systems/CiwsBox.xml" />
+  <Item file="%ModDir%/Items/Systems/WaveMotionShield.xml" />
   <Text file="%ModDir%/Text/English.xml" />
 </contentpackage>
