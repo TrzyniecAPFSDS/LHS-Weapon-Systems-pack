@@ -5,7 +5,7 @@ Personal Barotrauma weapon systems and submarine electronics pack from TrzyniecA
 ## Requirements
 
 - **Barotrauma** (base game)
-- **[Lua For Barotrauma](https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234)** — Required for the **Turret Fire Control Computer** triangulation system and active thermal overheat lockout on the **Crimson Laser CIWS**. *(Pure XML weapons still load and function without Lua.)*
+- **[Lua For Barotrauma](https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234)** — Required for the **Turret Fire Control Computer**, **CIWS Point-Defense Computer**, and active thermal overheat lockout on the **Crimson Laser CIWS**. *(Pure XML weapons still load and function without Lua.)*
 
 ---
 
@@ -52,6 +52,22 @@ A wall-mountable electrical triangulation computer that lets **1 Periscope** con
    - `FireControlBox.turretN_trigger` → `TurretN.trigger_in` *(or use `trigger_out` to ignore arc limits)*
 4. *(Optional)* Wire a Memory component to `range_in` (meters) for bot fallback convergence, or a Text Display to `range_out` for a live rangefinder.
 
+### CIWS Point-Defense Computer (`lhs_ciwsbox`)
+An automated point-defense radar box that tracks, leads, and intercepts incoming heavy ordnance—forcing early mid-air detonation—and engages close-range monsters when clear. Can be wired standalone or inline between a Periscope / Fire Control Computer and a turret.
+
+- **Target Priority:**
+  1. **Incoming Heavy Munitions (40m radar range):** Railgun shells, nuclear shells, torpedoes, depth charges, grenades, flak/mortar shells, and large creature projectiles (ignores small coilgun/chaingun/laser bolts and friendly fire).
+  2. **Close-Range Monsters (24m range):** Hostile creatures and enemy personnel within the turret's firing arc and clear line-of-sight when no munitions are incoming.
+- **Continuous Mid-Air Force-Detonation (`CiwsBox.lua`):** Runs a 60 Hz segment-to-segment intercept check between CIWS turret shots and incoming ordnance (preventing high-speed tunneling) and triggers the intercepted munition's actual payload/explosion early mid-air.
+- **On/Off & Manual Pass-Through:** Toggle directly via the box UI switch, a wired Lever (`set_state`), or a Button (`toggle_state`). Passes manual `position_in` / `trigger_in` through whenever turned OFF or idle.
+
+#### Quick Wiring Guide
+1. `CiwsBox.position_out` → `Turret.position_in`
+2. `CiwsBox.trigger_out` → `Turret.trigger_in`
+3. *(Optional On/Off)* Wire a Switch/Lever to `set_state` or a Button to `toggle_state` (or click the box UI directly).
+4. *(Optional Manual Pass-Through)* Wire `Periscope` (or `FireControlBox`) `position_out` / `trigger_out` into `CiwsBox.position_in` / `trigger_in`.
+5. *(Optional Indicators)* Wire `state_out` (armed) or `threat_out` (engaging) to alarm/status lights.
+
 ---
 
 ## Project Structure
@@ -61,18 +77,23 @@ LHS Weapon Systems pack/
 ├── filelist.xml
 ├── README.md
 ├── Assets/
-│   ├── Systems/FireControlBox/
+│   ├── Systems/
+│   │   ├── CiwsBox/
+│   │   └── FireControlBox/
 │   └── Weapons/
 │       ├── GrenadeLauncher/
 │       └── LaserAutogun/
 ├── Items/
-│   ├── Systems/FireControlBox.xml
+│   ├── Systems/
+│   │   ├── CiwsBox.xml
+│   │   └── FireControlBox.xml
 │   └── Weapons/
 │       ├── GrenadeLauncher.xml
 │       └── LaserAutogun.xml
 ├── Lua/
 │   ├── Autorun/init.lua
 │   └── Scripts/Shared/
+│       ├── CiwsBox.lua
 │       ├── FireControlBox.lua
 │       └── LaserAutogunHeat.lua
 ├── CSharp/

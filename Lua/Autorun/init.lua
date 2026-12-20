@@ -4,6 +4,7 @@ LHS.Path = table.pack(...)[1]
 -- Shared scripts
 dofile(LHS.Path .. "/Lua/Scripts/Shared/LaserAutogunHeat.lua")
 dofile(LHS.Path .. "/Lua/Scripts/Shared/FireControlBox.lua")
+dofile(LHS.Path .. "/Lua/Scripts/Shared/CiwsBox.lua")
 
 if SERVER then
     -- Server-only scripts

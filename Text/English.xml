@@ -77,4 +77,11 @@
   <connection.lhs_turret4trigger>turret_4_trigger_out</connection.lhs_turret4trigger>
   <connection.lhs_triggerout>shared_trigger_out</connection.lhs_triggerout>
   <connection.lhs_rangeout>target_range_out (m)</connection.lhs_rangeout>
+
+  <!-- ==================== CIWS POINT-DEFENSE COMPUTER ==================== -->
+  <entityname.lhs_ciwsbox>CIWS Point-Defense Computer</entityname.lhs_ciwsbox>
+  <entitydescription.lhs_ciwsbox>Automated point-defense radar computer that tracks and intercepts incoming heavy munitions (railgun shells, torpedoes, depth charges, grenades, creature spines) and force-detonates them mid-air, then engages close-range monsters when clear. Supports On/Off control and manual Periscope pass-through.</entitydescription.lhs_ciwsbox>
+
+  <lhs_ciws_enabled>CIWS Auto-Defense</lhs_ciws_enabled>
+  <connection.lhs_threatout>threat_detected_out</connection.lhs_threatout>
 </infotexts>
