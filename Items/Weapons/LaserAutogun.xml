@@ -67,7 +67,7 @@
       <ParticleEmitter particle="spark" particleburstamount="4" particleburstinterval="1.0" particlespersecond="3" scalemin="0.5" scalemax="1.2" anglemin="0" anglemax="359" velocitymin="-80" velocitymax="80" mincondition="0.0" maxcondition="50.0" />
       <ParticleEmitter particle="smoke" particleburstamount="3" particleburstinterval="0.5" particlespersecond="2" scalemin="1" scalemax="2.5" anglemin="0" anglemax="359" velocitymin="-50" velocitymax="50" mincondition="0.0" maxcondition="30.0" />
       <StatusEffect type="OnFailure" target="Character" targetlimbs="LeftHand,RightHand" AllowWhenBroken="true">
-        <Sound file="Content/Items/ElectricalRepairFail.ogg" range="1000" />
+        <Sound file="Content/Items/Electricity/Zap1.ogg" range="1000" />
         <Affliction identifier="burn" strength="5" />
         <Affliction identifier="stun" strength="4" />
       </StatusEffect>

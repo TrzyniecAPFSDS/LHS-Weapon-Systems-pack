@@ -10,4 +10,5 @@ if SERVER then
     -- Server-only scripts
 elseif CLIENT then
     -- Client-only scripts
+    dofile(LHS.Path .. "/Lua/Scripts/Client/FireControlDirectorHUD.lua")
 end

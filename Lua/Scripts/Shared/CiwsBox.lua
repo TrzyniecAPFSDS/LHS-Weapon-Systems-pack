@@ -123,23 +123,50 @@ local function getWiredTurret(boxItem)
     return nil, nil
 end
 
--- Forward Periscope FocusTarget through the CIWS box to its wired turret for manual aiming
-local function ensurePeriscopeFocus(periscopeItem, turretItem)
-    if periscopeItem == nil or periscopeItem.Removed or turretItem == nil then return end
-    local ctrl = periscopeItem.GetComponentString("Controller")
-    if ctrl == nil then return end
-    if ctrl.FocusTarget ~= turretItem then
-        pcall(function() ctrl.FocusTarget = turretItem end)
-    end
-end
+-- Engine-level Controller.GetFocusTarget patch so Periscope wired inline through lhs_ciwsbox
+-- gets full native Barotrauma turret camera view, crosshair, and aiming when idle or turned OFF.
+Hook.Patch(
+    "lhs_ciws_getfocustarget",
+    "Barotrauma.Items.Components.Controller",
+    "GetFocusTarget",
+    function(instance, ptable)
+        local periItem = instance and instance.Item
+        if periItem == nil or periItem.Removed then return end
+
+        local posOut = findConnection(periItem, "position_out")
+        if posOut == nil or posOut.Recipients == nil then return end
+
+        local ciwsBox = nil
+        for recipient in posOut.Recipients do
+            local rItem = recipient and recipient.Item
+            if rItem ~= nil and not rItem.Removed then
+                if rItem.GetComponentString("Turret") ~= nil then
+                    return -- Already wired directly to a turret
+                elseif rItem.Prefab.Identifier == "lhs_ciwsbox" then
+                    ciwsBox = rItem
+                end
+            end
+        end
+
+        if ciwsBox ~= nil then
+            local tItem = getWiredTurret(ciwsBox)
+            if tItem ~= nil and not tItem.Removed then
+                ptable.PreventExecution = true
+                return tItem
+            end
+        end
+    end,
+    Hook.HookMethodType.Before
+)
 
 local function isAngleInTurretArc(turretComp, angleDeg)
-    local ok, minRad, maxRad = pcall(function()
-        return turretComp.MinRotation, turretComp.MaxRotation
+    local ok, lim = pcall(function()
+        return turretComp.RotationLimits
     end)
-    if not ok or minRad == nil or maxRad == nil then return true end
-    local minDeg = math.deg(minRad)
-    local maxDeg = math.deg(maxRad)
+    if not ok or lim == nil then return true end
+    local minDeg = lim.X
+    local maxDeg = lim.Y
+    if maxDeg < minDeg then maxDeg = maxDeg + 360.0 end
     local span = maxDeg - minDeg
     if span >= 358.0 or span <= 0.1 then return true end
 
@@ -433,10 +460,6 @@ Hook.Add("signalReceived.lhs_ciwsbox", "lhs_ciwsbox_signal", function(signal, co
 
     -- Manual pass-through when CIWS is OFF or not currently engaging a threat
     if pin == "position_in" then
-        local tItem = getWiredTurret(boxItem)
-        if signal.source ~= nil and tItem ~= nil then
-            ensurePeriscopeFocus(signal.source, tItem)
-        end
         if (not state.enabled) or (not state.engaging) then
             sendPinSignal(boxItem, signal.value, "position_out", signal.sender)
         end
@@ -651,12 +674,18 @@ Hook.Add("think", "lhs_ciwsbox_think", function()
         -- Aim & fire if a threat is locked
         if bestAngle ~= nil then
             st.engaging = true
-            sendPinSignal(box, string.format("%.2f", bestAngle), "position_out", nil)
+            local angStr = string.gsub(string.format("%.2f", bestAngle), ",", ".")
+            sendPinSignal(box, angStr, "position_out", nil)
 
-            local curBarrelDeg = math.deg(tComp.Rotation)
-            if curBarrelDeg < 0 then curBarrelDeg = curBarrelDeg + 360.0 end
-            local tol = bestIsMunition and MUNITION_FIRE_TOL_DEG or MONSTER_FIRE_TOL_DEG
-            if angleDiffDeg(curBarrelDeg, bestAngle) <= tol then
+            local okRot, rotRad = pcall(function() return tComp.Rotation end)
+            local canFire = true
+            if okRot and rotRad ~= nil then
+                local curBarrelDeg = math.deg(rotRad)
+                if curBarrelDeg < 0 then curBarrelDeg = curBarrelDeg + 360.0 end
+                local tol = bestIsMunition and MUNITION_FIRE_TOL_DEG or MONSTER_FIRE_TOL_DEG
+                canFire = (angleDiffDeg(curBarrelDeg, bestAngle) <= tol)
+            end
+            if canFire then
                 sendPinSignal(box, "1", "trigger_out", nil)
             end
         else

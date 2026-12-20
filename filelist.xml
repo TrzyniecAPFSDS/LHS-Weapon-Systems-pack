@@ -3,6 +3,7 @@
   <Item file="%ModDir%/Items/Weapons/GrenadeLauncher.xml" />
   <Item file="%ModDir%/Items/Weapons/LaserAutogun.xml" />
   <Item file="%ModDir%/Items/Systems/FireControlBox.xml" />
+  <Item file="%ModDir%/Items/Systems/FireControlDirector.xml" />
   <Item file="%ModDir%/Items/Systems/CiwsBox.xml" />
   <Text file="%ModDir%/Text/English.xml" />
 </contentpackage>

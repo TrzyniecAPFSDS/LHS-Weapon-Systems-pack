@@ -66,6 +66,9 @@
   <entityname.lhs_firecontrolbox>Turret Fire Control Computer</entityname.lhs_firecontrolbox>
   <entitydescription.lhs_firecontrolbox>Automatically triangulates up to 4 wired turrets from a single periscope so every barrel converges directly on the gunner's cursor. Features automatic rotation-limit arc safety on per-turret trigger outputs.</entitydescription.lhs_firecontrolbox>
 
+  <entityname.lhs_fcsdirector>Optical Fire Control Director</entityname.lhs_fcsdirector>
+  <entitydescription.lhs_fcsdirector>Exterior 360-degree optical/radar gun director mounted on the submarine hull like a searchlight. Wire 1 Periscope directly into it for panoramic targeting and automatic live cursor triangulation across up to 4 submarine turrets, with rotation-limit arc safety.</entitydescription.lhs_fcsdirector>
+
   <connection.lhs_rangein>fallback_range_in (m)</connection.lhs_rangein>
   <connection.lhs_turret1pos>turret_1_position_out</connection.lhs_turret1pos>
   <connection.lhs_turret1trigger>turret_1_trigger_out</connection.lhs_turret1trigger>

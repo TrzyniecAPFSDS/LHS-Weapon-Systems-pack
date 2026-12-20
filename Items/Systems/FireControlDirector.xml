@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <!-- ==================== OPTICAL / RADAR FIRE CONTROL DIRECTOR ==================== -->
+  <!-- Mount on the exterior hull (like a Searchlight or Camera). Wire 1 Periscope directly
+       into position_in & trigger_in for native camera view & zero "No signal", then wire
+       turret1..4_pos and turret1..4_trigger to up to 4 submarine turrets for automatic triangulation. -->
+  <Item name="" description="" identifier="lhs_fcsdirector" tags="turret,searchlight,lhs_fcsdirector" category="Machine,Electrical" subcategory="subweapons" interactthroughwalls="true" scale="0.5" interactdistance="10" spritecolor="1.0,1.0,1.0,1.0" focusonselected="true" offsetonselected="950" linkable="false">
+    <Sprite texture="%ModDir%/Assets/Systems/FireControlDirector/FireControlDirector.png" depth="0.01" sourcerect="8,80,223,96" canflipy="true" />
+    <StaticBody width="100" height="44" />
+    <Turret canbeselected="false" characterusable="false" barrelpos="111,16" firingoffset="0,-165" rotationlimits="0,360" powerconsumption="0.0" showchargeindicator="false" showprojectileindicator="false" recoildistance="0" springstiffnesslowskill="18" springstiffnesshighskill="85" springdampinglowskill="2.5" springdampinghighskill="15" rotationspeedlowskill="8" rotationspeedhighskill="18">
+      <BarrelSprite texture="%ModDir%/Assets/Systems/FireControlDirector/FireControlDirector.png" depth="0.012" sourcerect="260,24,230,198" origin="0.5,0.82" />
+      <Crosshair texture="Content/Items/Weapons/Crosshairs.png" sourcerect="256,0,256,256" />
+      <CrosshairPointer texture="Content/Items/Weapons/Crosshairs.png" sourcerect="0,0,256,256" />
+      <MoveSound file="Content/Items/Weapons/RailgunLoop.ogg" />
+      <StartMoveSound file="Content/Items/Weapons/RailgunStart.ogg" />
+      <EndMoveSound file="Content/Items/Weapons/RailgunStop.ogg" />
+      <LightComponent LightColor="0.75,0.95,1.0,0.85" Flicker="0.0" range="3000" IsOn="true" drawbehindsubs="true" ignorecontinuoustoggle="true">
+        <LightTexture texture="Content/Lights/lightcone.png" origin="0.0,0.5" size="1.0,1.0" />
+      </LightComponent>
+    </Turret>
+    <ConnectionPanel selectkey="Action" canbeselected="true" msg="ItemMsgRewireScrewdriver" hudpriority="10">
+      <GuiFrame relativesize="0.24,0.46" minsize="420,460" maxsize="520,580" anchor="Center" style="ConnectionPanel" />
+      <RequiredItem items="screwdriver" type="Equipped" />
+      <!-- Periscope & Light Inputs -->
+      <input name="position_in" displayname="connection.turretaimingin" />
+      <input name="trigger_in" displayname="connection.turrettriggerin" />
+      <input name="toggle_light" displayname="connection.togglelight" />
+      <input name="set_light" displayname="connection.setlight" />
+      <input name="range_in" displayname="connection.lhs_rangein" />
+      <!-- Triangulated Turret Channels (1-4) -->
+      <output name="turret1_pos" displayname="connection.lhs_turret1pos" />
+      <output name="turret1_trigger" displayname="connection.lhs_turret1trigger" />
+      <output name="turret2_pos" displayname="connection.lhs_turret2pos" />
+      <output name="turret2_trigger" displayname="connection.lhs_turret2trigger" />
+      <output name="turret3_pos" displayname="connection.lhs_turret3pos" />
+      <output name="turret3_trigger" displayname="connection.lhs_turret3trigger" />
+      <output name="turret4_pos" displayname="connection.lhs_turret4pos" />
+      <output name="turret4_trigger" displayname="connection.lhs_turret4trigger" />
+      <!-- Shared Bypass Trigger & Live Target Range -->
+      <output name="trigger_out" displayname="connection.lhs_triggerout" />
+      <output name="range_out" displayname="connection.lhs_rangeout" />
+    </ConnectionPanel>
+  </Item>
+</Items>

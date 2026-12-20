@@ -36,21 +36,22 @@ A small-hardpoint (`basicturret`), rapid-slewing single-barrel **~522 RPM** clos
 
 ## Included Systems
 
-### Turret Fire Control Computer (`lhs_firecontrolbox`)
-A wall-mountable electrical triangulation computer that lets **1 Periscope** control and dynamically converge **up to 4 turrets** directly onto the gunner's live cursor position—no manual coordinate setup or vanilla math-component walls required.
+### Optical Fire Control Director (`lhs_fcsdirector`) & Fire Control Computer (`lhs_firecontrolbox`)
+A dedicated exterior 360° naval optical/radar gun director (`lhs_fcsdirector`, mounted on the hull like a Searchlight/Camera) that lets **1 Periscope** natively view the ocean with a panoramic `950` offset + targeting spotlight and dynamically converge **up to 4 turrets** directly onto the gunner's live cursor position—with zero `"No signal"` issues and no vanilla math-component walls.
 
+- **Native Periscope View, HUD & 360° Aiming:** Uses Barotrauma's native `focusonselected="true"` searchlight-style director mechanics (`powerconsumption="0"`, dry-fire muted via Lua) so your Periscope gets instant camera zoom, free cursor movement, a toggleable spotlight beam, and a live bottom-center HUD (`FireControlDirectorHUD.lua`) displaying target range, firing-arc lock status, battery/supercapacitor charge, and remaining ammo/core headroom for every wired turret (`T1`–`T4`).
 - **Dynamic Cursor Triangulation:** Automatically reads each wired turret's live world position and computes individual converging angles to the player's cursor (Singleplayer direct + Multiplayer 25 Hz client-to-server cursor sync).
-- **Automatic Camera Focus:** Automatically routes the Periscope's `FocusTarget` to Turret 1 when wired exclusively through the box (also compatible with direct Periscope → Turret 1 + Box wiring).
 - **Smart Arc Safety:** Per-turret trigger outputs (`turret1..4_trigger`) automatically hold fire on any turret whose rotation limits prevent it from reaching the cursor. A shared `trigger_out` bypass pin is also provided.
 - **Bot / Signal Fallback:** Falls back to projecting along `position_in` at `20m` (configurable via `range_in`) when no human cursor is active, and outputs live target range in meters on `range_out`.
 
-#### Quick Wiring Guide
-1. `Periscope.position_out` → `FireControlBox.position_in`
-2. `Periscope.trigger_out` → `FireControlBox.trigger_in`
-3. For each turret (`1`–`4`):
-   - `FireControlBox.turretN_pos` → `TurretN.position_in`
-   - `FireControlBox.turretN_trigger` → `TurretN.trigger_in` *(or use `trigger_out` to ignore arc limits)*
-4. *(Optional)* Wire a Memory component to `range_in` (meters) for bot fallback convergence, or a Text Display to `range_out` for a live rangefinder.
+#### Quick Wiring Guide (Optical Fire Control Director)
+1. Mount `lhs_fcsdirector` on the exterior hull (e.g., conning tower / spine).
+2. `Periscope.position_out` → `Director.position_in`
+3. `Periscope.trigger_out` → `Director.trigger_in`
+4. For each turret (`1`–`4`):
+   - `Director.turretN_pos` → `TurretN.position_in`
+   - `Director.turretN_trigger` → `TurretN.trigger_in` *(or use `trigger_out` to ignore arc limits)*
+5. *(Optional)* Wire a Button/Switch to `toggle_light`/`set_light`, a Memory component to `range_in` (meters) for bot fallback convergence, or a Text Display to `range_out` for a live rangefinder.
 
 ### CIWS Point-Defense Computer (`lhs_ciwsbox`)
 An automated point-defense radar box that tracks, leads, and intercepts incoming heavy ordnance—forcing early mid-air detonation—and engages close-range monsters when clear. Can be wired standalone or inline between a Periscope / Fire Control Computer and a turret.
@@ -79,23 +80,28 @@ LHS Weapon Systems pack/
 ├── Assets/
 │   ├── Systems/
 │   │   ├── CiwsBox/
-│   │   └── FireControlBox/
+│   │   ├── FireControlBox/
+│   │   └── FireControlDirector/
 │   └── Weapons/
 │       ├── GrenadeLauncher/
 │       └── LaserAutogun/
 ├── Items/
 │   ├── Systems/
 │   │   ├── CiwsBox.xml
-│   │   └── FireControlBox.xml
+│   │   ├── FireControlBox.xml
+│   │   └── FireControlDirector.xml
 │   └── Weapons/
 │       ├── GrenadeLauncher.xml
 │       └── LaserAutogun.xml
 ├── Lua/
 │   ├── Autorun/init.lua
-│   └── Scripts/Shared/
-│       ├── CiwsBox.lua
-│       ├── FireControlBox.lua
-│       └── LaserAutogunHeat.lua
+│   └── Scripts/
+│       ├── Client/
+│       │   └── FireControlDirectorHUD.lua
+│       └── Shared/
+│           ├── CiwsBox.lua
+│           ├── FireControlBox.lua
+│           └── LaserAutogunHeat.lua
 ├── CSharp/
 │   ├── Client/
 │   ├── Server/
