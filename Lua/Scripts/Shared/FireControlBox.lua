@@ -12,6 +12,8 @@ local ARC_TOLERANCE_DEG = 3.0
 local boxStates = {}       -- [fcsItem] = { inArc = {}, fallbackRangeM = 20.0, lastRangeSend = 0, lastActiveUser = nil }
 local mpCursors = {}       -- [character] = { x = number, y = number, time = number }
 local localCursor = nil    -- { x = number, y = number } updated on CLIENT every frame
+local cachedFcsItems = {}  -- Cached list of lhs_fcsdirector / lhs_firecontrolbox items
+local lastFcsScan = -100.0
 
 local SignalClass = nil
 pcall(function()
@@ -23,6 +25,29 @@ local function isFcsItem(item)
     local id = item.Prefab.Identifier
     return id == "lhs_fcsdirector" or id == "lhs_firecontrolbox"
 end
+
+local function registerFcsItem(item)
+    if not isFcsItem(item) then return end
+    for i = 1, #cachedFcsItems do
+        if cachedFcsItems[i] == item then return end
+    end
+    table.insert(cachedFcsItems, item)
+end
+
+local function refreshFcsCache(now)
+    if (now - lastFcsScan) < 3.0 then return end
+    lastFcsScan = now
+    cachedFcsItems = {}
+    for item in Item.ItemList do
+        if isFcsItem(item) then
+            table.insert(cachedFcsItems, item)
+        end
+    end
+end
+
+Hook.Add("item.created", "lhs_fcs_item_created", function(item)
+    registerFcsItem(item)
+end)
 
 local function formatFloat(val)
     return (string.gsub(string.format("%.2f", val), ",", "."))
@@ -387,8 +412,12 @@ Hook.Add("think", "lhs_firecontrolbox_think", function()
 
     if CLIENT and not Game.IsSingleplayer then return end
 
-    for item in Item.ItemList do
-        if isFcsItem(item) then
+    refreshFcsCache(Timer.GetTime())
+    for i = #cachedFcsItems, 1, -1 do
+        local item = cachedFcsItems[i]
+        if item == nil or item.Removed then
+            table.remove(cachedFcsItems, i)
+        else
             local state = getBoxState(item)
             local user = getActivePeriscopeUser(item)
             if user ~= nil then
@@ -408,4 +437,6 @@ Hook.Add("roundEnd", "lhs_firecontrolbox_cleanup", function()
     boxStates = {}
     mpCursors = {}
     localCursor = nil
+    cachedFcsItems = {}
+    lastFcsScan = -100.0
 end)

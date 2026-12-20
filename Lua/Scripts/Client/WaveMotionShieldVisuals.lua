@@ -1,8 +1,7 @@
 -- ============================================================================
 -- Wave Motion Shield Client Visuals (Yamato 2199 Cyan-Blue Hex Barrier)
--- Renders conformal hull-hugging energy barrier, ambient hexagonal rim facets,
--- bright expanding hexagonal impact ripples, overload shatter bursts, and a
--- compact top-center status gauge when the submarine's shield is engaged.
+-- Ultra-lightweight renderer using pre-rendered glowing cyan hex & honeycomb
+-- ripple sprites (1 draw call per hex/ripple) + compact conformal hull barrier.
 -- ============================================================================
 
 if not CLIENT then return end
@@ -11,11 +10,14 @@ LHS = LHS or {}
 LHS.WaveMotionShield = LHS.WaveMotionShield or {}
 
 local WMS = LHS.WaveMotionShield
-
-local SQRT3 = math.sqrt(3.0)
 local TWO_PI = math.pi * 2.0
 
--- Precomputed unit hexagon corner offsets (pointy-top)
+-- Lazy-loaded glowing Yamato hex & honeycomb ripple sprites
+local spritesLoaded = false
+local hexSprite = nil
+local rippleSprite = nil
+
+-- Precomputed unit hexagon offsets for fallback only
 local HEX_COS = {}
 local HEX_SIN = {}
 for i = 1, 6 do
@@ -24,24 +26,15 @@ for i = 1, 6 do
     HEX_SIN[i] = math.sin(a)
 end
 
--- Precomputed 19-cell honeycomb axial offsets (center + ring 1 + ring 2)
-local HONEYCOMB = {}
-for q = -2, 2 do
-    for r = -2, 2 do
-        local s = -q - r
-        local dist = math.max(math.abs(q), math.abs(r), math.abs(s))
-        if dist <= 2 then
-            -- Axial to unit pixel center (hex radius = 1)
-            local ux = SQRT3 * (q + r * 0.5)
-            local uy = 1.5 * r
-            table.insert(HONEYCOMB, {
-                ux = ux,
-                uy = uy,
-                ring = dist,
-                radial = math.sqrt(ux * ux + uy * uy),
-            })
-        end
-    end
+local function ensureSprites()
+    if spritesLoaded then return end
+    spritesLoaded = true
+    if LHS.Path == nil then return end
+    pcall(function()
+        local base = LHS.Path .. "/Assets/Systems/WaveMotionShield/"
+        hexSprite = Sprite(base .. "WaveMotionHex.png", Vector2(0.5, 0.5))
+        rippleSprite = Sprite(base .. "WaveMotionRipple.png", Vector2(0.5, 0.5))
+    end)
 end
 
 local function clamp(v, lo, hi)
@@ -54,79 +47,92 @@ local function lerp(a, b, t)
     return a + (b - a) * t
 end
 
--- Draw a single hexagon in screen space around world point (wx, wy)
-local function drawWorldHex(sb, cam, wx, wy, worldRadius, color, lineWidth)
-    local sc = cam.WorldToScreen(Vector2(wx, wy))
-    local sr = worldRadius * cam.Zoom
-    if sr < 1.5 then return end
-
-    local prevX = sc.X + HEX_COS[6] * sr
-    local prevY = sc.Y - HEX_SIN[6] * sr
-    for i = 1, 6 do
-        local nx = sc.X + HEX_COS[i] * sr
-        local ny = sc.Y - HEX_SIN[i] * sr
-        GUI.DrawLine(sb, Vector2(prevX, prevY), Vector2(nx, ny), color, 0, lineWidth)
-        prevX, prevY = nx, ny
+-- Build ~14-18 cached ambient hex anchor points along a contour ONCE per submarine
+local function ensureHexAnchors(contour)
+    if contour.hexAnchors ~= nil then return contour.hexAnchors end
+    local pts = contour.points
+    local n = #pts
+    local totalLen = 0.0
+    local segLens = {}
+    for i = 1, n do
+        local j = (i % n) + 1
+        local dx = pts[j].x - pts[i].x
+        local dy = pts[j].y - pts[i].y
+        local l = math.sqrt(dx * dx + dy * dy)
+        segLens[i] = l
+        totalLen = totalLen + l
     end
+
+    local targetCount = clamp(math.floor(totalLen / 240.0 + 0.5), 10, 18)
+    local step = totalLen / math.max(1, targetCount)
+    local anchors = {}
+    local nextDist = step * 0.5
+    local accum = 0.0
+
+    for i = 1, n do
+        local j = (i % n) + 1
+        local l = segLens[i]
+        while nextDist <= (accum + l) and #anchors < targetCount do
+            local u = (l > 1e-3) and ((nextDist - accum) / l) or 0.0
+            table.insert(anchors, {
+                x = pts[i].x + (pts[j].x - pts[i].x) * u,
+                y = pts[i].y + (pts[j].y - pts[i].y) * u,
+                phase = (#anchors + 1) * 1.13,
+            })
+            nextDist = nextDist + step
+        end
+        accum = accum + l
+    end
+
+    contour.hexAnchors = anchors
+    return anchors
 end
 
--- Draw an N-sided shockwave ring in screen space around world point (wx, wy)
-local function drawWorldRing(sb, cam, wx, wy, worldRadius, sides, color, lineWidth)
-    local sc = cam.WorldToScreen(Vector2(wx, wy))
-    local sr = worldRadius * cam.Zoom
+-- Minimal fallback hex drawer if Sprite fails to load
+local function drawFallbackHex(sb, scX, scY, sr, color, lw)
     if sr < 2.0 then return end
-
-    local step = TWO_PI / sides
-    local prevX = sc.X + sr
-    local prevY = sc.Y
-    for i = 1, sides do
-        local a = step * i
-        local nx = sc.X + math.cos(a) * sr
-        local ny = sc.Y - math.sin(a) * sr
-        GUI.DrawLine(sb, Vector2(prevX, prevY), Vector2(nx, ny), color, 0, lineWidth)
+    local prevX = scX + HEX_COS[6] * sr
+    local prevY = scY - HEX_SIN[6] * sr
+    for i = 1, 6 do
+        local nx = scX + HEX_COS[i] * sr
+        local ny = scY - HEX_SIN[i] * sr
+        GUI.DrawLine(sb, Vector2(prevX, prevY), Vector2(nx, ny), color, 0, lw)
         prevX, prevY = nx, ny
     end
 end
 
--- Pick barrier tint based on shield health / state
 local function getShieldPalette(st, now)
     local ratio = clamp(st.ratio or 0.0, 0.0, 1.0)
     local flicker = 1.0
     if not st.powered then
-        flicker = 0.55 + 0.45 * math.sin(now * 22.0)
+        flicker = 0.55 + 0.45 * math.sin(now * 20.0)
     elseif ratio < 0.28 then
-        flicker = 0.65 + 0.35 * math.sin(now * 18.0)
+        flicker = 0.68 + 0.32 * math.sin(now * 16.0)
     end
 
-    -- Healthy Yamato cyan-blue -> strained ice-cyan -> critical amber-cyan
-    local rOuter, gOuter, bOuter = 15, 180, 255
-    local rCore, gCore, bCore = 155, 245, 255
+    local rOut, gOut, bOut = 20, 185, 255
+    local rCore, gCore, bCore = 175, 248, 255
     if ratio < 0.30 then
         local t = clamp((0.30 - ratio) / 0.30, 0.0, 1.0)
-        rOuter = math.floor(lerp(15, 245, t))
-        gOuter = math.floor(lerp(180, 130, t))
-        bOuter = math.floor(lerp(255, 55, t))
-        rCore = math.floor(lerp(155, 255, t))
-        gCore = math.floor(lerp(245, 210, t))
+        rOut = math.floor(lerp(20, 245, t))
+        gOut = math.floor(lerp(185, 130, t))
+        bOut = math.floor(lerp(255, 55, t))
+        rCore = math.floor(lerp(175, 255, t))
+        gCore = math.floor(lerp(248, 210, t))
         bCore = math.floor(lerp(255, 130, t))
     end
 
-    -- Activation flash boost
-    local actBoost = 0.0
-    if st.activateTime ~= nil and (now - st.activateTime) < 0.9 then
-        actBoost = 1.0 - ((now - st.activateTime) / 0.9)
+    local boost = 0.0
+    if st.activateTime ~= nil and (now - st.activateTime) < 0.85 then
+        boost = 1.0 - ((now - st.activateTime) / 0.85)
+    end
+    if st.lastHitTime ~= nil and (now - st.lastHitTime) < 0.60 then
+        boost = math.max(boost, (1.0 - ((now - st.lastHitTime) / 0.60)) * 0.55)
     end
 
-    -- Recent hit luminescence boost
-    local hitBoost = 0.0
-    if st.lastHitTime ~= nil and (now - st.lastHitTime) < 0.65 then
-        hitBoost = (1.0 - ((now - st.lastHitTime) / 0.65)) * 0.55
-    end
-
-    return rOuter, gOuter, bOuter, rCore, gCore, bCore, flicker, actBoost, hitBoost
+    return rOut, gOut, bOut, rCore, gCore, bCore, flicker, boost
 end
 
--- Draw conformal Yamato Wave Motion Shield barrier for a single submarine
 local function drawSubmarineShield(sb, cam, sub, st, now, vpW, vpH)
     local contour = st.contour
     if contour == nil or contour.points == nil or #contour.points < 3 then return end
@@ -134,7 +140,7 @@ local function drawSubmarineShield(sb, cam, sub, st, now, vpW, vpH)
     local sp = sub.Position
     local zoom = cam.Zoom
 
-    -- Quick viewport bounds check
+    -- Viewport cull entire submarine barrier
     local tl = cam.WorldToScreen(Vector2(sp.X + contour.minX - 240, sp.Y + contour.maxY + 240))
     local br = cam.WorldToScreen(Vector2(sp.X + contour.maxX + 240, sp.Y + contour.minY - 240))
     if br.X < -60 or tl.X > (vpW + 60) or br.Y < -60 or tl.Y > (vpH + 60) then
@@ -144,161 +150,96 @@ local function drawSubmarineShield(sb, cam, sub, st, now, vpW, vpH)
     local pts = contour.points
     local n = #pts
 
-    -- 1. Active conformal hull barrier + ambient hex rim shimmer
+    -- 1. Conformal Yamato hull energy shell (2 crisp passes: soft halo + bright core)
     if st.active and st.integrity > 0 then
-        local rOut, gOut, bOut, rCore, gCore, bCore, flicker, actBoost, hitBoost = getShieldPalette(st, now)
-        local breath = 0.82 + 0.18 * math.sin(now * 2.6)
-        local boost = math.min(1.0, actBoost + hitBoost)
+        local rOut, gOut, bOut, rCore, gCore, bCore, flicker, boost = getShieldPalette(st, now)
+        local breath = 0.84 + 0.16 * math.sin(now * 2.6)
+        local crushPulse = st.crushActive and (0.28 * (0.5 + 0.5 * math.sin(now * 8.0))) or 0.0
 
         local screenPts = {}
-        local innerPts = {}
-        local cxW = sp.X + contour.cx
-        local cyW = sp.Y + contour.cy
-
         for i = 1, n do
-            local wx = sp.X + pts[i].x
-            local wy = sp.Y + pts[i].y
-            screenPts[i] = cam.WorldToScreen(Vector2(wx, wy))
-
-            -- Slightly inset inner harmonic contour (~16 world px toward center)
-            local dx = wx - cxW
-            local dy = wy - cyW
-            local dl = math.sqrt(dx * dx + dy * dy)
-            local inset = (dl > 30.0) and ((dl - 16.0) / dl) or 0.95
-            innerPts[i] = cam.WorldToScreen(Vector2(cxW + dx * inset, cyW + dy * inset))
+            screenPts[i] = cam.WorldToScreen(Vector2(sp.X + pts[i].x, sp.Y + pts[i].y))
         end
 
-        local outerW = math.max(4.0, 15.0 * zoom)
-        local midW   = math.max(2.4, 7.0 * zoom)
-        local coreW  = math.max(1.2, 2.3 * zoom)
-        local innerW = math.max(1.0, 1.4 * zoom)
+        local haloW = math.max(4.0, 13.0 * zoom)
+        local coreW = math.max(1.4, 2.6 * zoom)
 
-        local baseOuterA = clamp(math.floor((42 + 46 * boost) * breath * flicker), 12, 140)
-        local baseMidA   = clamp(math.floor((88 + 75 * boost) * breath * flicker), 25, 210)
-        local baseCoreA  = clamp(math.floor((165 + 75 * boost) * breath * flicker), 55, 250)
+        local haloA = clamp(math.floor((58 + 52 * boost + 45 * crushPulse) * breath * flicker), 16, 165)
+        local coreA = clamp(math.floor((175 + 70 * boost + 40 * crushPulse) * breath * flicker), 60, 250)
 
-        local colOuter = Color(rOut, gOut, bOut, baseOuterA)
-        local colMid   = Color(math.floor((rOut + rCore) * 0.5), math.floor((gOut + gCore) * 0.5), bOut, baseMidA)
-        local colCore  = Color(rCore, gCore, bCore, baseCoreA)
+        local colHalo = Color(rOut, gOut, bOut, haloA)
+        local colCore = Color(rCore, gCore, bCore, coreA)
 
         for i = 1, n do
             local j = (i % n) + 1
             local p1 = screenPts[i]
             local p2 = screenPts[j]
-
-            -- Travelling crush-depth / wave-motion shimmer per segment
-            local segWave = 0.5 + 0.5 * math.sin(now * (st.crushActive and 7.5 or 3.2) - i * 0.55)
-            local segInnerA = clamp(math.floor((36 + 52 * segWave + 55 * boost) * flicker), 14, 185)
-            local colInner = Color(rCore, gCore, bCore, segInnerA)
-
-            GUI.DrawLine(sb, p1, p2, colOuter, 0, outerW)
-            GUI.DrawLine(sb, p1, p2, colMid, 0, midW)
-            GUI.DrawLine(sb, p1, p2, colCore, 0, coreW)
-            GUI.DrawLine(sb, innerPts[i], innerPts[j], colInner, 0, innerW)
+            -- Skip edges fully outside screen
+            if not ((p1.X < -40 and p2.X < -40) or (p1.X > vpW + 40 and p2.X > vpW + 40)
+                or (p1.Y < -40 and p2.Y < -40) or (p1.Y > vpH + 40 and p2.Y > vpH + 40)) then
+                GUI.DrawLine(sb, p1, p2, colHalo, 0, haloW)
+                GUI.DrawLine(sb, p1, p2, colCore, 0, coreW)
+            end
         end
 
-        -- Ambient Yamato hexagonal facets gently pulsing along the hull envelope
-        local hexRad = 34.0
-        local hexLineW = math.max(1.0, 1.35 * zoom)
-        local spacing = 125.0
-        local phaseIdx = 0
+        -- 2. Ambient glowing Yamato hex facets along the rim (1 Sprite.Draw call per visible hex)
+        local anchors = ensureHexAnchors(contour)
+        local hexScale = 0.72 * zoom
+        local hexWaveSpeed = st.crushActive and 6.5 or 2.2
+        local tintR = math.floor(lerp(255, rOut, (st.ratio < 0.30) and 0.85 or 0.15))
+        local tintG = math.floor(lerp(255, gOut, (st.ratio < 0.30) and 0.85 or 0.15))
+        local tintB = math.floor(lerp(255, bOut, (st.ratio < 0.30) and 0.85 or 0.15))
 
-        for i = 1, n do
-            local j = (i % n) + 1
-            local ax, ay = sp.X + pts[i].x, sp.Y + pts[i].y
-            local bx, by = sp.X + pts[j].x, sp.Y + pts[j].y
-            local ex, ey = bx - ax, by - ay
-            local len = math.sqrt(ex * ex + ey * ey)
-            local steps = math.max(1, math.floor(len / spacing))
-            for k = 0, steps - 1 do
-                phaseIdx = phaseIdx + 1
-                local u = (k + 0.5) / steps
-                local hx = ax + ex * u
-                local hy = ay + ey * u
-
-                -- Gentle organic wave shimmer so facets subtly phase in & out along the hull
-                local wave = 0.5 + 0.5 * math.sin(now * 2.1 + phaseIdx * 1.17)
-                local hexAlpha = math.floor((14 + 48 * wave * wave + 65 * boost) * flicker)
-                if st.crushActive then
-                    hexAlpha = math.min(185, hexAlpha + math.floor(45 * (0.5 + 0.5 * math.sin(now * 8.0 + phaseIdx))))
-                end
-                if hexAlpha > 14 then
-                    local hCol = Color(
-                        math.floor(lerp(rOut, rCore, wave * 0.65)),
-                        math.floor(lerp(gOut, gCore, wave * 0.65)),
-                        math.floor(lerp(bOut, bCore, wave * 0.65)),
-                        clamp(hexAlpha, 0, 220)
-                    )
-                    drawWorldHex(sb, cam, hx, hy, hexRad, hCol, hexLineW)
+        for i = 1, #anchors do
+            local a = anchors[i]
+            local wave = 0.5 + 0.5 * math.sin(now * hexWaveSpeed + a.phase)
+            local alpha = math.floor((22 + 78 * wave * wave + 85 * boost) * flicker)
+            if alpha > 24 then
+                local sc = cam.WorldToScreen(Vector2(sp.X + a.x, sp.Y + a.y))
+                if sc.X >= -90 and sc.X <= (vpW + 90) and sc.Y >= -90 and sc.Y <= (vpH + 90) then
+                    local hCol = Color(tintR, tintG, tintB, clamp(alpha, 0, 225))
+                    if hexSprite ~= nil then
+                        hexSprite.Draw(sb, sc, hCol, hexSprite.Origin, 0.0, hexScale)
+                    else
+                        drawFallbackHex(sb, sc.X, sc.Y, 36.0 * zoom, hCol, math.max(1.0, 1.5 * zoom))
+                    end
                 end
             end
         end
     end
 
-    -- 2. Bright expanding hexagonal impact ripples & overload collapse bursts
+    -- 3. Bright Yamato honeycomb impact ripples & overload collapse bursts (1 Sprite.Draw per ripple!)
     if st.ripples ~= nil and #st.ripples > 0 then
-        local hexW = math.max(1.2, 2.2 * zoom)
-        local ringW = math.max(1.5, 3.0 * zoom)
-
-        for idx = 1, #st.ripples do
-            local rip = st.ripples[idx]
+        for i = 1, #st.ripples do
+            local rip = st.ripples[i]
             local age = now - rip.startTime
             if age >= 0.0 and age < rip.duration then
                 local p = age / rip.duration
                 local fade = (1.0 - p) * (1.0 - p)
                 local strength = rip.strength or 1.0
-                local wx = sp.X + rip.lx
-                local wy = sp.Y + rip.ly
+                local sc = cam.WorldToScreen(Vector2(sp.X + rip.lx, sp.Y + rip.ly))
 
-                local baseHexR = (rip.isCollapse and 48.0 or 32.0) * (0.85 + 0.25 * strength)
-                local waveDist = p * (rip.isCollapse and 5.2 or 3.6)
+                if sc.X >= -280 and sc.X <= (vpW + 280) and sc.Y >= -280 and sc.Y <= (vpH + 280) then
+                    local alpha = clamp(math.floor(250 * fade * math.min(1.25, strength)), 0, 255)
+                    if alpha > 8 then
+                        local rCol = rip.isCollapse
+                            and Color(255, 115, 45, alpha)
+                            or Color(210, 250, 255, alpha)
+                        local scale = (0.45 + p * (rip.isCollapse and 2.15 or 1.15)) * (0.8 + 0.25 * strength) * zoom
 
-                -- Honeycomb hexagonal ripple cluster centered at exact impact point
-                for h = 1, #HONEYCOMB do
-                    local cell = HONEYCOMB[h]
-                    local dWave = math.abs(cell.radial - waveDist)
-                    local crest = math.max(0.0, 1.0 - dWave / 1.45)
-                    local centerGlow = (cell.ring == 0) and (1.0 - p) or 0.0
-                    local intensity = math.min(1.0, (crest * 0.95 + centerGlow * 0.8) * fade * strength)
-
-                    if intensity > 0.05 then
-                        local cx = wx + cell.ux * baseHexR
-                        local cy = wy + cell.uy * baseHexR
-                        local col
-                        if rip.isCollapse then
-                            col = Color(
-                                255,
-                                math.floor(lerp(75, 225, centerGlow)),
-                                math.floor(lerp(25, 160, centerGlow)),
-                                clamp(math.floor(245 * intensity), 0, 255)
-                            )
+                        if rippleSprite ~= nil then
+                            rippleSprite.Draw(sb, sc, rCol, rippleSprite.Origin, p * 0.25, scale)
                         else
-                            -- Iconic Yamato 2199 blazing white-cyan center fading into electric blue hexes
-                            local hot = clamp(centerGlow * 1.15 + crest * 0.45, 0.0, 1.0)
-                            col = Color(
-                                math.floor(lerp(20, 225, hot)),
-                                math.floor(lerp(185, 252, hot)),
-                                255,
-                                clamp(math.floor(245 * intensity), 0, 255)
-                            )
+                            drawFallbackHex(sb, sc.X, sc.Y, (42.0 + p * 110.0) * zoom, rCol, math.max(1.4, 2.5 * zoom))
                         end
-                        drawWorldHex(sb, cam, cx, cy, baseHexR * 0.94, col, hexW * (0.85 + 0.65 * crest))
                     end
                 end
-
-                -- Crisp expanding energy shockwave ring
-                local ringR = (20.0 + p * (rip.isCollapse and 340.0 or 165.0) * strength)
-                local ringA = clamp(math.floor(220 * fade), 0, 240)
-                local ringCol = rip.isCollapse
-                    and Color(255, 125, 45, ringA)
-                    or Color(135, 245, 255, ringA)
-                drawWorldRing(sb, cam, wx, wy, ringR, 18, ringCol, ringW)
             end
         end
     end
 end
 
--- Draw compact top-center Wave Motion Shield status bar when the player's sub shield is ON/Overloaded
+-- Compact top-center Wave Motion Shield status bar (only when shield is ON or Overloaded)
 local function drawShieldStatusPill(sb, st, now, vpW)
     if st == nil or (not st.enabled and not st.overloaded) then return end
 
@@ -343,10 +284,8 @@ local function drawShieldStatusPill(sb, st, now, vpW)
     GUI.DrawRectangle(sb, Rectangle(x, y, boxW, boxH), borderCol, false, 0, 1.5)
 
     GUI.DrawString(sb, Vector2(x + 8, y + 4), label, textCol, nil, 0, font)
-    local pctText = string.format("%d%%", pct)
-    GUI.DrawString(sb, Vector2(x + boxW - 38, y + 4), pctText, textCol, nil, 0, font)
+    GUI.DrawString(sb, Vector2(x + boxW - 38, y + 4), string.format("%d%%", pct), textCol, nil, 0, font)
 
-    -- Integrity bar + 35% overload recovery marker
     local barX = x + 8
     local barY = y + 23
     local barW = boxW - 16
@@ -373,6 +312,8 @@ Hook.Patch(
         if sb == nil or cam == nil then return end
         if WMS.subStates == nil then return end
 
+        ensureSprites()
+
         local now = Timer.GetTime()
         local vpW = (GameMain and GameMain.GraphicsWidth) or 1920
         local vpH = (GameMain and GameMain.GraphicsHeight) or 1080
@@ -386,7 +327,6 @@ Hook.Patch(
                 end
             end
 
-            -- Compact status gauge for the player's current submarine
             local char = ptable["character"] or Character.Controlled
             if char ~= nil and not char.Removed and char.Submarine ~= nil then
                 local myState = WMS.subStates[char.Submarine]

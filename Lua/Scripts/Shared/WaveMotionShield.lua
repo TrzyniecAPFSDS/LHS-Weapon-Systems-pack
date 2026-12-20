@@ -35,7 +35,7 @@ local UNPOWERED_DRAIN_HP_S = 220.0
 local REBOOT_THRESHOLD     = 0.35
 local SHIELD_PADDING_PX    = 95.0
 local MONSTER_SHOCK_CD     = 1.0
-local MAX_RIPPLES          = 28
+local MAX_RIPPLES          = 10
 
 local NET_SYNC_ID          = "lhs_wms_sync"
 local NET_RIPPLE_ID        = "lhs_wms_ripple"
@@ -43,8 +43,33 @@ local NET_RIPPLE_ID        = "lhs_wms_ripple"
 -- Shared state indexed by Submarine
 WMS.subStates = WMS.subStates or {}
 local genStates = {}        -- [Item] = { enabled, lastTickBox, lastOutTime }
+local cachedGenerators = {} -- Cached list of lhs_wavemotionshield items (refreshed via item.created + 3s fallback)
+local lastGenScan = -100.0
 local trackedProj = {}      -- [Item] = { item, proj, originSub, launchedAt, deflected }
 local monsterShockCd = {}   -- [Character] = lastShockTime
+
+local function registerGenerator(item)
+    if item == nil or item.Removed or item.Prefab == nil or item.Prefab.Identifier ~= GEN_ID then return end
+    for i = 1, #cachedGenerators do
+        if cachedGenerators[i] == item then return end
+    end
+    table.insert(cachedGenerators, item)
+end
+
+local function refreshGeneratorCache(now)
+    if (now - lastGenScan) < 3.0 then return end
+    lastGenScan = now
+    cachedGenerators = {}
+    for item in Item.ItemList do
+        if item ~= nil and not item.Removed and item.Prefab ~= nil and item.Prefab.Identifier == GEN_ID then
+            table.insert(cachedGenerators, item)
+        end
+    end
+end
+
+Hook.Add("item.created", "lhs_wms_item_created", function(item)
+    registerGenerator(item)
+end)
 
 -- ==================== GEOMETRY: CONFORMAL HULL CONTOUR ====================
 local function cross2D(o, a, b)
@@ -165,7 +190,7 @@ local function buildSubContour(sub)
         end
 
         local dot = n1x * n2x + n1y * n2y
-        if dot < 0.85 then
+        if dot < 0.55 then
             table.insert(expanded, { x = curr.x + n1x * SHIELD_PADDING_PX, y = curr.y + n1y * SHIELD_PADDING_PX })
             table.insert(expanded, { x = curr.x + midNx * SHIELD_PADDING_PX, y = curr.y + midNy * SHIELD_PADDING_PX })
             table.insert(expanded, { x = curr.x + n2x * SHIELD_PADDING_PX, y = curr.y + n2y * SHIELD_PADDING_PX })
@@ -770,10 +795,14 @@ Hook.Add("think", "lhs_wms_think", function()
 
     if not (SERVER or Game.IsSingleplayer) then return end
 
-    -- Group installed Wave Motion Shield Generators by submarine
+    -- Group cached Wave Motion Shield Generators by submarine (NO 60 Hz Item.ItemList scan!)
+    refreshGeneratorCache(now)
     local gensBySub = {}
-    for item in Item.ItemList do
-        if item ~= nil and not item.Removed and item.Prefab ~= nil and item.Prefab.Identifier == GEN_ID then
+    for i = #cachedGenerators, 1, -1 do
+        local item = cachedGenerators[i]
+        if item == nil or item.Removed then
+            table.remove(cachedGenerators, i)
+        else
             local sub = item.Submarine
             if sub ~= nil and not sub.Removed and item.ParentInventory == nil then
                 local list = gensBySub[sub]
@@ -1049,6 +1078,8 @@ end
 Hook.Add("roundEnd", "lhs_wms_cleanup", function()
     WMS.subStates = {}
     genStates = {}
+    cachedGenerators = {}
+    lastGenScan = -100.0
     trackedProj = {}
     monsterShockCd = {}
     lastTickTime = nil

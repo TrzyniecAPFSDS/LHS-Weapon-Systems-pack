@@ -37,7 +37,33 @@ Hook.Patch(
     Hook.HookMethodType.Before
 )
 
--- Monitor laser cores for overheat entry and cooldown recovery
+-- Monitor cached laser cores for overheat entry and cooldown recovery (NO 10 Hz ItemList scan!)
+local cachedLaserCores = {}
+local lastCoreScan = -100.0
+
+local function registerLaserCore(item)
+    if not isLaserCore(item) then return end
+    for i = 1, #cachedLaserCores do
+        if cachedLaserCores[i] == item then return end
+    end
+    table.insert(cachedLaserCores, item)
+end
+
+local function refreshCoreCache(now)
+    if (now - lastCoreScan) < 3.0 then return end
+    lastCoreScan = now
+    cachedLaserCores = {}
+    for item in Item.ItemList do
+        if isLaserCore(item) then
+            table.insert(cachedLaserCores, item)
+        end
+    end
+end
+
+Hook.Add("item.created", "lhs_laserautogun_item_created", function(item)
+    registerLaserCore(item)
+end)
+
 local accum = 0.0
 Hook.Add("think", "lhs_laserautogun_heat", function()
     accum = accum + (1.0 / 60.0)
@@ -45,8 +71,12 @@ Hook.Add("think", "lhs_laserautogun_heat", function()
     local dt = accum
     accum = 0.0
 
-    for item in Item.ItemList do
-        if isLaserCore(item) then
+    refreshCoreCache(Timer.GetTime())
+    for i = #cachedLaserCores, 1, -1 do
+        local item = cachedLaserCores[i]
+        if item == nil or item.Removed then
+            table.remove(cachedLaserCores, i)
+        else
             local pct = item.ConditionPercentage
             if not overheatedCores[item] then
                 if pct <= OVERHEAT_THRESHOLD then
@@ -73,4 +103,10 @@ Hook.Add("think", "lhs_laserautogun_heat", function()
             overheatedCores[core] = nil
         end
     end
+end)
+
+Hook.Add("roundEnd", "lhs_laserautogun_cleanup", function()
+    overheatedCores = {}
+    cachedLaserCores = {}
+    lastCoreScan = -100.0
 end)

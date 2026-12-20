@@ -39,6 +39,52 @@ local HEAVY_MUNITION_PATTERNS = {
 local boxStates = {}      -- [boxItem] = { enabled, engaging, targetPos, lastState, lastThreat, ciwsTurret }
 local trackedPrevPos = {} -- [item] = { x, y }
 local detonatedSet = {}   -- [item] = true (prevent double-detonation in same frame)
+local cachedCiwsBoxes = {}   -- Cached list of lhs_ciwsbox items
+local lastCiwsBoxScan = -100.0
+local trackedOrdnance = {}   -- [item] = launchedAt (event-tracked projectiles & dropped ordnance)
+local lastOrdnanceScan = -100.0
+
+local function registerCiwsBox(item)
+    if item == nil or item.Removed or item.Prefab == nil or item.Prefab.Identifier ~= "lhs_ciwsbox" then return end
+    for i = 1, #cachedCiwsBoxes do
+        if cachedCiwsBoxes[i] == item then return end
+    end
+    table.insert(cachedCiwsBoxes, item)
+end
+
+local function refreshCiwsBoxCache(now)
+    if (now - lastCiwsBoxScan) < 3.0 then return end
+    lastCiwsBoxScan = now
+    cachedCiwsBoxes = {}
+    for item in Item.ItemList do
+        if item ~= nil and not item.Removed and item.Prefab ~= nil and item.Prefab.Identifier == "lhs_ciwsbox" then
+            table.insert(cachedCiwsBoxes, item)
+        end
+    end
+end
+
+Hook.Add("item.created", "lhs_ciws_item_created", function(item)
+    if item == nil or item.Removed or item.Prefab == nil then return end
+    if item.Prefab.Identifier == "lhs_ciwsbox" then
+        registerCiwsBox(item)
+    elseif item.Submarine == nil and item.ParentInventory == nil then
+        trackedOrdnance[item] = Timer.GetTime()
+    end
+end)
+
+Hook.Patch(
+    "lhs_ciws_track_launch",
+    "Barotrauma.Items.Components.Projectile",
+    "Launch",
+    function(instance, ptable)
+        if CLIENT and not Game.IsSingleplayer then return end
+        local item = instance and instance.Item
+        if item ~= nil and not item.Removed then
+            trackedOrdnance[item] = Timer.GetTime()
+        end
+    end,
+    Hook.HookMethodType.After
+)
 
 local SignalClass = nil
 pcall(function()
@@ -479,11 +525,17 @@ local radarAccum = 0.0
 Hook.Add("think", "lhs_ciwsbox_think", function()
     if CLIENT and not Game.IsSingleplayer then return end
 
-    -- Collect active enabled CIWS boxes & their wired turrets
+    local now = Timer.GetTime()
+    refreshCiwsBoxCache(now)
+
+    -- Collect active enabled CIWS boxes & their wired turrets from cache (NO 60 Hz ItemList scan!)
     local activeBoxes = {}
     local ciwsTurretSet = {}
-    for item in Item.ItemList do
-        if item ~= nil and not item.Removed and item.Prefab.Identifier == "lhs_ciwsbox" then
+    for i = #cachedCiwsBoxes, 1, -1 do
+        local item = cachedCiwsBoxes[i]
+        if item == nil or item.Removed then
+            table.remove(cachedCiwsBoxes, i)
+        else
             local st = getBoxState(item)
             -- Detect manual clicks on the CustomInterface TickBox
             local tb = readTickBoxState(item, st.enabled)
@@ -517,13 +569,28 @@ Hook.Add("think", "lhs_ciwsbox_think", function()
         return
     end
 
-    -- Every physics tick (60 Hz): scan active incoming munitions & friendly CIWS bolts
+    -- Periodic low-rate sweep (every 1.5s) to catch non-Projectile dropped ordnance (e.g. depth charges)
+    local mySub = activeBoxes[1].box.Submarine
+    if (now - lastOrdnanceScan) >= 1.5 then
+        lastOrdnanceScan = now
+        for item in Item.ItemList do
+            if item ~= nil and not item.Removed and item.Submarine == nil and item.ParentInventory == nil and item.body ~= nil and item.body.Enabled then
+                if isInterceptableMunition(item, mySub) then
+                    trackedOrdnance[item] = now
+                end
+            end
+        end
+    end
+
+    -- Every physics tick (60 Hz): check ONLY tracked active projectiles & ordnance (tiny table!)
     local incomingMunitions = {}
     local ciwsBolts = {}
-    local mySub = activeBoxes[1].box.Submarine
+    local staleOrdnance = {}
 
-    for item in Item.ItemList do
-        if item ~= nil and not item.Removed and item.Submarine == nil and item.ParentInventory == nil and item.body ~= nil and item.body.Enabled then
+    for item, tStamp in pairs(trackedOrdnance) do
+        if item == nil or item.Removed or item.ParentInventory ~= nil or (now - tStamp) > 20.0 then
+            table.insert(staleOrdnance, item)
+        elseif item.Submarine == nil and item.body ~= nil and item.body.Enabled then
             local proj = item.GetComponentString("Projectile")
             if proj ~= nil and proj.IsActive and proj.Launcher ~= nil and ciwsTurretSet[proj.Launcher] then
                 table.insert(ciwsBolts, item)
@@ -531,6 +598,9 @@ Hook.Add("think", "lhs_ciwsbox_think", function()
                 table.insert(incomingMunitions, item)
             end
         end
+    end
+    for i = 1, #staleOrdnance do
+        trackedOrdnance[staleOrdnance[i]] = nil
     end
 
     -- 1. Continuous segment-to-segment mid-air munition interception check (60 Hz!)
@@ -709,4 +779,8 @@ Hook.Add("roundEnd", "lhs_ciwsbox_cleanup", function()
     boxStates = {}
     trackedPrevPos = {}
     detonatedSet = {}
+    cachedCiwsBoxes = {}
+    lastCiwsBoxScan = -100.0
+    trackedOrdnance = {}
+    lastOrdnanceScan = -100.0
 end)
